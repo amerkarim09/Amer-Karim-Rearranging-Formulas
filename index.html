@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>عامر كريم · تغيير موضوع الصيغة</title>
+<meta name="description" content="تغيير موضوع الصيغة: اختار الصيغة والمجهول، شوف الصورة المعاد ترتيبها، والصفحة بتحسب القيمة وتتحقق منها بالتعويض.">
+<meta name="author" content="Amer Karim">
+<style>
+  :root { --ink:#3f4448; --dim:#7f858a; --indigo:#4a5fa8; --olive:#7d8a3a; --line:rgba(160,170,180,.32); --glass:rgba(255,255,255,.62); }
+  * { box-sizing:border-box; }
+  body {
+    margin:0; color:var(--ink); line-height:1.75;
+    font-family:"Segoe UI", Tahoma, "Noto Naskh Arabic", system-ui, sans-serif;
+    background:
+      radial-gradient(760px 520px at 88% -8%, #e3e7f8 0%, rgba(227,231,248,0) 62%),
+      radial-gradient(680px 520px at 6% 12%, #eef2da 0%, rgba(238,242,218,0) 60%),
+      radial-gradient(900px 700px at 50% 108%, #f4f8fa 0%, rgba(244,248,250,0) 65%),
+      linear-gradient(180deg, #fcfdff 0%, #f7f8fc 52%, #f9fbf4 100%);
+    background-attachment:fixed;
+  }
+  header { max-width:900px; margin:0 auto; padding:44px 20px 6px; text-align:center; }
+  h1 { margin:0 0 8px; font-size:26px; font-weight:600; }
+  h1 span { color:var(--indigo); }
+  .sub { margin:0 auto; max-width:700px; color:var(--dim); font-size:14.5px; }
+  main { max-width:900px; margin:0 auto; padding:8px 20px 40px; }
+  .card {
+    background:var(--glass); border:1px solid rgba(255,255,255,.9); border-radius:22px;
+    padding:20px 22px; margin:18px 0; box-shadow:0 12px 34px rgba(140,145,170,.13);
+    backdrop-filter:blur(14px) saturate(1.15); -webkit-backdrop-filter:blur(14px) saturate(1.15);
+  }
+  .card h2 { margin:0 0 2px; font-size:18px; font-weight:600; }
+  .formula { margin:0 0 4px; color:var(--olive); font-size:16px; }
+  .card p.hint { margin:0 0 14px; color:var(--dim); font-size:13.5px; }
+  input[type=number], select {
+    font-family:inherit; font-size:15px; color:var(--ink);
+    background:rgba(255,255,255,.9); border:1px solid var(--line); border-radius:14px;
+    padding:9px 12px;
+  }
+  input[type=number] { width:120px; direction:ltr; text-align:left; font-family:"Cascadia Mono", Consolas, monospace; }
+  input[type=number]:focus, select:focus { outline:2px solid rgba(74,95,168,.35); outline-offset:1px; }
+  .row { display:flex; flex-wrap:wrap; gap:10px 14px; align-items:center; }
+  .field { display:flex; align-items:center; gap:6px; font-size:14px; }
+  .ltr { direction:ltr; unicode-bidi:isolate; font-family:"Cascadia Mono", Consolas, "Courier New", monospace; }
+  .out { display:grid; gap:10px; grid-template-columns:1fr; margin-top:14px; }
+  @media (min-width:680px) { .out.four { grid-template-columns:repeat(4,1fr); } .out.three { grid-template-columns:repeat(3,1fr); } }
+  .cell { background:rgba(255,255,255,.72); border:1px solid var(--line); border-radius:14px; padding:10px 14px; }
+  .cell .k { color:var(--dim); font-size:12.5px; }
+  .cell .v { font-size:16.5px; color:#4c5266; direction:ltr; text-align:left; font-family:"Cascadia Mono", Consolas, "Courier New", monospace; }
+  .cell .v b { color:var(--indigo); font-weight:600; }
+  .cell .v.ar { direction:rtl; text-align:right; font-family:inherit; font-size:14.5px; }
+  .msg { min-height:20px; font-size:13.5px; margin-top:10px; }
+  .msg.bad { color:#c2517a; }
+  .msg.good { color:#5f8f74; }
+  footer { max-width:900px; margin:0 auto; padding:0 20px 44px; color:var(--dim); font-size:12.5px; text-align:center; }
+  @media (max-width:520px) { h1 { font-size:21px; } .card { padding:16px; border-radius:18px; } input[type=number] { width:96px; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>عامر كريم <span>· تغيير موضوع الصيغة</span></h1>
+  <p class="sub">اختار الصيغة والمتغير اللي عايزه يبقى في ناحية لوحده، والصفحة بتكتب الصورة المعاد ترتيبها، وبتحسب القيمة، وبتتحقق منها بتعويضها في الصيغة الأصلية.</p>
+</header>
+
+<main>
+  <section class="card">
+    <h2>١. الصيغة والمجهول</h2>
+    <p class="formula ltr" id="formulaText">-</p>
+    <p class="hint">اختار الصيغة، وبعدها المتغير اللي عايز تحسبه، واكتب الباقي.</p>
+    <div class="row">
+      <span class="field"><label for="formulaSel">الصيغة</label><select id="formulaSel"></select></span>
+      <span class="field"><label for="targetSel">المجهول</label><select id="targetSel"></select></span>
+    </div>
+    <div class="row" id="inputs" style="margin-top:12px"></div>
+    <div class="msg" id="msg1"></div>
+  </section>
+
+  <section class="card">
+    <h2>٢. النتيجة والتحقق</h2>
+    <p class="hint">الصورة المعاد ترتيبها، والقيمة، والتعويض في الصيغة الأصلية.</p>
+    <div class="out four">
+      <div class="cell"><div class="k">الصورة المعاد ترتيبها</div><div class="v" id="textOut">-</div></div>
+      <div class="cell"><div class="k">القيمة</div><div class="v" id="valueOut">-</div></div>
+      <div class="cell"><div class="k">الطرفان بعد التعويض</div><div class="v" id="sidesOut">-</div></div>
+      <div class="cell"><div class="k">التحقق</div><div class="v ar" id="checkOut">-</div></div>
+    </div>
+    <div class="msg" id="msg2"></div>
+  </section>
+</main>
+
+<footer>
+  كل الأرقام من <span class="ltr">lib.js</span>، نفس الملف اللي الاختبارات بتشتغل عليه · مشروع من <b>عامر كريم</b> · <span class="ltr">MIT</span>
+</footer>
+
+<script src="lib.js?v=20261212"></script>
+<script>
+(function () {
+  function $(id) { return document.getElementById(id); }
+  function iso(t) { return '\u2066' + t + '\u2069'; }
+  function fmt(v) {
+    if (v === null || v === undefined) return '—';
+    if (Object.is(v, -0)) v = 0;
+    if (v === 0) return '0';
+    if (Math.abs(v) >= 1e9 || Math.abs(v) < 1e-4) return v.toExponential(3);
+    return String(Number(v.toPrecision(6)));
+  }
+
+  var formulas = Rearranger.list();
+  var inputs = {};
+
+  formulas.forEach(function (f) {
+    var o = document.createElement('option');
+    o.value = f.id; o.textContent = f.name;
+    $('formulaSel').appendChild(o);
+  });
+
+  function fillTargets() {
+    var id = $('formulaSel').value;
+    var sel = $('targetSel');
+    sel.innerHTML = '';
+    Rearranger.targetsOf(id).forEach(function (t) {
+      var o = document.createElement('option');
+      o.value = t.target; o.textContent = t.target + ' من ' + t.text;
+      sel.appendChild(o);
+    });
+    buildInputs();
+  }
+
+  function buildInputs() {
+    var id = $('formulaSel').value, target = $('targetSel').value;
+    var f = Rearranger.find(id);
+    $('formulaText').textContent = f.name;
+    var spec = Rearranger.targetsOf(id).filter(function (t) { return t.target === target; })[0];
+    var box = $('inputs');
+    box.innerHTML = '';
+    inputs = {};
+    spec.needs.forEach(function (key) {
+      var field = document.createElement('span');
+      field.className = 'field';
+      var label = document.createElement('label');
+      label.textContent = key;
+      label.setAttribute('for', 'in-' + key);
+      var inp = document.createElement('input');
+      inp.type = 'number'; inp.id = 'in-' + key; inp.step = 'any'; inp.value = '1';
+      inp.addEventListener('input', compute);
+      field.appendChild(label); field.appendChild(inp);
+      box.appendChild(field);
+      inputs[key] = inp;
+    });
+    compute();
+  }
+
+  function compute() {
+    var id = $('formulaSel').value, target = $('targetSel').value;
+    var values = {};
+    Object.keys(inputs).forEach(function (k) { values[k] = Number(inputs[k].value); });
+    try {
+      var r = Rearranger.solve(id, target, values);
+      $('textOut').textContent = r.text;
+      $('valueOut').innerHTML = '<b>' + fmt(r.value) + '</b>';
+      var c = Rearranger.check(id, target, values, r.value);
+      $('sidesOut').textContent = fmt(c.left) + ' = ' + fmt(c.right);
+      $('checkOut').textContent = c.agrees ? 'التعويض مطابق' : 'فيه فرق ' + fmt(c.difference);
+      $('msg1').textContent = 'الصيغة ' + r.formula + '، والمجهول ' + r.target + '.';
+      $('msg1').className = 'msg good';
+      $('msg2').textContent = c.agrees
+        ? 'التعويض في الصيغة الأصلية بيدّي نفس القيمة، فالترتيب صحيح.'
+        : 'الطرفين مش متساويين، راجع القيم.';
+      $('msg2').className = c.agrees ? 'msg good' : 'msg bad';
+    } catch (e) {
+      $('textOut').textContent = '-'; $('valueOut').textContent = '-';
+      $('sidesOut').textContent = '-'; $('checkOut').textContent = '-';
+      $('msg1').textContent = e.message; $('msg1').className = 'msg bad';
+      $('msg2').textContent = ''; $('msg2').className = 'msg';
+    }
+  }
+
+  $('formulaSel').addEventListener('change', fillTargets);
+  $('targetSel').addEventListener('change', buildInputs);
+  fillTargets();
+})();
+</script>
+</body>
+</html>
