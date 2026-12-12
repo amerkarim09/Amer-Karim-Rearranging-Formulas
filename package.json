@@ -1,0 +1,10 @@
+{
+  "name": "amer-karim-rearranging-formulas",
+  "version": "1.0.0",
+  "description": "Rearranging formulas in Arabic: make any variable the subject of five physics formulas, with the rearranged form written out and the answer checked by substitution",
+  "main": "lib.js",
+  "scripts": { "test": "node --test" },
+  "keywords": ["physics", "maths", "algebra", "formulas", "arabic", "thanawiya"],
+  "author": "Amer Karim",
+  "license": "MIT"
+}
